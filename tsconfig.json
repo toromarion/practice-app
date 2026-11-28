@@ -29,8 +29,7 @@
     },
     "types": [
       "node",
-      "vite/client",
-      "@cloudflare/workers-types"
+      "vite/client"
     ]
   },
   "include": [
