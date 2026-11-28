@@ -27,7 +27,7 @@ export function validateData(value:unknown):Data{
  return data;
 }
 let opening:Promise<IDBDatabase>|undefined;
-function database(){if(!opening)opening=new Promise((resolve,reject)=>{const req=indexedDB.open('practice-app',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();opening=undefined};resolve(req.result)};req.onerror=()=>{opening=undefined;reject(req.error)};req.onblocked=()=>reject(new Error('別の画面を閉じて再読み込みしてください。'))});return opening}
+function database(){if(!opening)opening=new Promise((resolve,reject)=>{const req=indexedDB.open('practice-app/data',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();opening=undefined};resolve(req.result)};req.onerror=()=>{opening=undefined;reject(req.error)};req.onblocked=()=>reject(new Error('別の画面を閉じて再読み込みしてください。'))});return opening}
 export async function updateData(update:(data:Data)=>void):Promise<Data>{
  const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('data','readwrite'),store=tx.objectStore('data');let value:Data;const read=store.get('state');read.onsuccess=()=>{try{value=read.result?validateData(read.result):emptyData();value.today=value.today.filter(x=>x.date===localDay());update(value);value=validateData(value);store.put(value,'state')}catch(e){reject(e);tx.abort()}};tx.oncomplete=()=>{window.dispatchEvent(new Event('practice-data-changed'));resolve(value)};tx.onerror=()=>reject(tx.error||new Error('保存できませんでした。'));tx.onabort=()=>reject(tx.error||new Error('保存できませんでした。'))})
 }
